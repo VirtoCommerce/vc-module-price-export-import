@@ -1,17 +1,14 @@
 import * as blades from "./pages";
 import * as locales from "./locales";
 import { defineAppModule, useExtensionPoint } from "@vc-shell/framework";
-import { markRaw } from "vue";
 import type { PricingProductsToolbarCommand } from "./toolbar";
 
 // CSV export / import on the price list products toolbar (legacy: toolbarService on pricelistItemListController).
 // Named "… CSV": the list already has Pricing's own (advanced) Export.
-const none = markRaw({ render: () => null });
 const toolbar = useExtensionPoint("pricing-pricelist-products-toolbar");
 toolbar.add({
   id: "price-csv-export",
   priority: 10,
-  component: none,
   meta: {
     title: "PRICE_EXPORT_IMPORT.TOOLBAR.EXPORT",
     icon: "lucide-download",
@@ -32,7 +29,6 @@ toolbar.add({
 toolbar.add({
   id: "price-csv-import",
   priority: 20,
-  component: none,
   meta: {
     title: "PRICE_EXPORT_IMPORT.TOOLBAR.IMPORT",
     icon: "lucide-upload",
