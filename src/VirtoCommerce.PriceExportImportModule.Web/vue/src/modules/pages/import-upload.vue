@@ -122,27 +122,29 @@ async function dropFile() {
 async function upload(files: FileList) {
   const picked = files[0];
   if (!picked) return;
-  await closeChildren();
-  await busy(async () => {
-    await dropFile();
-    if (!/\.csv$/i.test(picked.name)) {
-      result.value = { name: picked.name, failed: t("PRICE_EXPORT_IMPORT.UPLOAD.FILE_TYPE_ERROR") };
-    } else if (picked.size > (await maxSize)) {
-      result.value = { name: picked.name, failed: t("PRICE_EXPORT_IMPORT.UPLOAD.MAX_SIZE_ERROR") };
-    } else {
-      result.value = undefined;
-      file.value = await uploadTmp(picked);
-      errors.value = await priceImport.validate(file.value);
-      result.value = { name: picked.name, size: readableSize(picked.size) };
-    }
-  });
+  await closeChildren(() =>
+    busy(async () => {
+      await dropFile();
+      if (!/\.csv$/i.test(picked.name)) {
+        result.value = { name: picked.name, failed: t("PRICE_EXPORT_IMPORT.UPLOAD.FILE_TYPE_ERROR") };
+      } else if (picked.size > (await maxSize)) {
+        result.value = { name: picked.name, failed: t("PRICE_EXPORT_IMPORT.UPLOAD.MAX_SIZE_ERROR") };
+      } else {
+        result.value = undefined;
+        file.value = await uploadTmp(picked);
+        errors.value = await priceImport.validate(file.value);
+        result.value = { name: picked.name, size: readableSize(picked.size) };
+      }
+    }),
+  );
 }
 
 async function remove() {
-  if (!(await showConfirmation(t("PRICE_EXPORT_IMPORT.UPLOAD.DELETE_CONFIRMATION")))) return;
-  await closeChildren();
-  await busy(dropFile);
-  result.value = undefined;
+  await closeChildren(async () => {
+    if (!(await showConfirmation(t("PRICE_EXPORT_IMPORT.UPLOAD.DELETE_CONFIRMATION")))) return;
+    await busy(dropFile);
+    result.value = undefined;
+  });
 }
 
 const preview = () =>
