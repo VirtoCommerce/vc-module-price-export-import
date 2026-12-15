@@ -34,7 +34,7 @@ namespace VirtoCommerce.PriceExportImportModule.Web
             serviceCollection.AddTransient<ICsvPagedPriceDataSourceFactory, CsvPagedPriceDataSourceFactory>();
             serviceCollection.AddTransient<ICsvPriceDataValidator, CsvPriceDataValidator>();
             serviceCollection.AddTransient<ICsvPagedPriceDataImporter, CsvPagedPriceDataImporter>();
-            serviceCollection.AddBackgroundJob<ImportJob>();
+            serviceCollection.AddBackgroundJob<ImportJob>(triggerable: false);
             serviceCollection.AddTransient<ICsvPriceImportReporterFactory, CsvPriceImportReporterFactory>();
             serviceCollection.AddSingleton<ImportConfigurationFactory>();
 
